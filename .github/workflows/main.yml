@@ -9,7 +9,11 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - run: unzip -o sentinela_locala_full_all_stages.zip
       - working-directory: sentinela_locala_full
-        run: gradle wrapper --gradle-version 8.9 && ./gradlew assembleDebug
+        run: |
+          gradle wrapper --gradle-version 8.9
+          printf "\nandroid.useAndroidX=true\n" >> gradle.properties
+          python3 -c 'import pathlib, re; p = pathlib.Path("app/src/main/res/values/strings.xml"); t = p.read_text(encoding="utf-8"); t = re.sub(r"(<string name=\"app_name\"[^>]*>).*?(</string>)", r"\1Securitate la domiciliu\2", t, count=1); p.write_text(t, encoding="utf-8")'
+          ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
